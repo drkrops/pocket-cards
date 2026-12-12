@@ -48,6 +48,8 @@ def assemble(cache):
         for name in ['serve.py','onboarding.py','portable_tls.py','README.md','THIRD_PARTY.md']:
             shutil.copy2(BASE/name,folder/name)
         shutil.copytree(BASE/'app',folder/'app',ignore=shutil.ignore_patterns('__pycache__','*.pyc','.DS_Store'))
+        for directory in ['.github','docs']:
+            if (BASE/directory).is_dir(): shutil.copytree(BASE/directory,folder/directory)
         runtime=folder/'runtime';runtime.mkdir()
         if target=='macOS':
             for arch,cpu in [('arm64','aarch64'),('x86_64','x86_64')]:

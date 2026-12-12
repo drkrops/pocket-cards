@@ -10,6 +10,8 @@ def package(platform):
     root = 'PocketCards-' + platform
     files = [BASE / name for name in COMMON]
     files += [p for p in (BASE/'app').rglob('*') if p.is_file()]
+    for directory in ['.github','docs']:
+        files += [p for p in (BASE/directory).rglob('*') if p.is_file()]
     files += [p for p in (BASE/'tests').rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc']
     files += [BASE/'Start.command'] if platform == 'macOS' else [BASE/'Start-Windows.cmd',BASE/'requirements-windows.txt']
     path = BASE.parent / (root + '.zip')
