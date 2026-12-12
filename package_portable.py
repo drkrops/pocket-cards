@@ -45,7 +45,7 @@ def assemble(cache):
         folder=cache/('PocketCards-'+target)
         if folder.exists(): shutil.rmtree(folder)
         folder.mkdir()
-        for name in ['serve.py','portable_tls.py','README.md','THIRD_PARTY.md']:
+        for name in ['serve.py','onboarding.py','portable_tls.py','README.md','THIRD_PARTY.md']:
             shutil.copy2(BASE/name,folder/name)
         shutil.copytree(BASE/'app',folder/'app',ignore=shutil.ignore_patterns('__pycache__','*.pyc','.DS_Store'))
         runtime=folder/'runtime';runtime.mkdir()

@@ -18,9 +18,32 @@ class Platforms(unittest.TestCase):
             self.assertEqual(serve.network('win32'),('MY-PC',['192.168.1.8']))
 
     def test_phone_instructions(self):
-        html = serve.setup_page('MY-PC',8443,'abc','https://192.168.1.8:8443/').decode()
-        for needle in ['Android','Chrome','/ca.crt','Сертификат центра сертификации','iPhone','Safari','/PocketCards.mobileconfig','https://192.168.1.8:8443/']:
-            self.assertIn(needle,html)
+        chooser = serve.setup_page('MY-PC',8443,'abc','https://192.168.1.8:8443/').decode()
+        self.assertIn('Какой у тебя телефон?',chooser)
+        self.assertLess(chooser.index('У меня iPhone'),chooser.index('У меня Android'))
+        self.assertNotIn('Доверие сертификатам',chooser)
+        iphone = serve.setup_page('MY-PC',8443,'abc','https://192.168.1.8:8443/','iphone').decode()
+        android = serve.setup_page('MY-PC',8443,'abc','https://192.168.1.8:8443/','android').decode()
+        for needle in ['Safari','/PocketCards.mobileconfig','Профиль загружен','код-пароль','Не открывай раздел VPN','8 минут','Доверие сертификатам','На экран Домой']:
+            self.assertIn(needle,iphone)
+        self.assertNotIn('Скачать сертификат Android',iphone)
+        self.assertIn('/ca.crt',android)
+        self.assertIn('https://192.168.1.8:8443/',android)
+        self.assertNotIn('VPN и управление устройством',android)
+
+    def test_console_contains_full_phone_steps_and_actual_urls(self):
+        from onboarding import console_guide, steps
+        info={'setup':'http://192.168.1.8:18080/','app':'https://192.168.1.8:18443/','fallback':'https://192.168.1.8:18443/'}
+        for phone in ['iphone','android']:
+            text=console_guide(info,phone)
+            for heading,paragraphs,action in steps(phone,info['setup'],info['app']):
+                self.assertIn(heading,text)
+                for paragraph in paragraphs:self.assertIn(paragraph,text)
+                if action:self.assertIn(action[1],text)
+            self.assertIn(info['setup'],text)
+        iphone=console_guide(info)
+        self.assertIn('http://192.168.1.8:18080/PocketCards.mobileconfig',iphone)
+        self.assertIn('Доверие сертификатам',iphone)
 
     def test_windows_tls_reuses_ca_and_supports_ip(self):
         try:

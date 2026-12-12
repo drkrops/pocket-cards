@@ -62,6 +62,14 @@ class LocalServerTests(unittest.TestCase):
             self.assertIn('PocketCards-CA.crt',result.headers['Content-Disposition'])
             self.assertEqual(result.read(),(server.RUNTIME/'ca.cer').read_bytes())
 
+    def test_setup_phone_routes_and_head(self):
+        for path in ['/setup','/setup/','/setup/iphone','/setup/iphone/','/setup/android']:
+            with self.read(path) as result:self.assertEqual(result.read(),b'setup')
+        req=urllib.request.Request(self.base+'/setup/iphone',method='HEAD')
+        with urllib.request.urlopen(req,context=self.context,timeout=5) as result:
+            self.assertEqual(result.read(),b'')
+            self.assertEqual(result.headers['Content-Type'],'text/html; charset=utf-8')
+
     def test_private_keys_and_traversal_not_served(self):
         for path in ['/../.local/ca.key','/.local/ca.key','/ca.key','/vendor/','/%2e%2e/serve.py','/serve.py']:
             with self.assertRaises(urllib.error.HTTPError) as result:

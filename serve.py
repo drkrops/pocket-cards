@@ -136,30 +136,11 @@ def certificates(hostname, addresses):
         os.umask(old_umask)
 
 
-def setup_page(host, https_port, fingerprint, ip_fallback):
-    url = f'https://{host}:{https_port}/'
-    return f'''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Установка Pocket Cards</title>
-<style>body{{font:16px/1.7 -apple-system,sans-serif;max-width:620px;margin:40px auto;padding:0 24px;color:#294d3b;background:#f6f5ee}}h1{{line-height:1.2;letter-spacing:-1px}}a{{color:#294d3b}}.button{{display:inline-block;background:#294d3b;color:white;padding:13px 20px;border-radius:12px;text-decoration:none}}li{{margin:20px 0}}code{{overflow-wrap:anywhere;font-size:12px}}small{{color:#758176}}hr{{border:0;border-top:1px solid #dfe3d8;margin:30px 0}}</style>
-<h1>Твои карточки.<br>Теперь на телефоне.</h1><p>Компьютер и телефон должны быть в одной Wi-Fi-сети. Выбери инструкцию для своего телефона.</p>
-<h2>Android · Chrome</h2><ol>
-<li><a class="button" href="/ca.crt">Скачать сертификат Android</a></li>
-<li>В настройках Android найди «Установка сертификата» → <b>Сертификат центра сертификации (CA)</b>. Выбери скачанный <b>PocketCards-CA.crt</b>. Это не сертификат Wi-Fi или VPN. Названия пунктов зависят от производителя; может понадобиться PIN телефона.</li>
-<li>Открой <a href="{html.escape(ip_fallback)}"><b>приложение в Chrome по IP-адресу</b></a>. Предупреждений о сертификате быть не должно. Если они остаются, проверь установку CA и адрес; не обходи предупреждение.</li>
-<li>В меню Chrome <b>⋮ → Установить приложение</b> или <b>Добавить на главный экран</b> (в некоторых версиях «Установить и создать ярлык»).</li>
-<li>Запусти через иконку, дождись «Готово к работе без интернета», импортируй .apkg из файлов телефона. Включи авиарежим и отдельно выключи Wi-Fi, полностью закрой и открой приложение. Проверь карточку, звук и сохранение ответа. Затем компьютер можно выключить.</li></ol>
-<h2>iPhone · Safari</h2><p>Открой эту страницу в Safari.</p>
-<ol><li><a class="button" href="/PocketCards.mobileconfig">Скачать сертификат</a><br>Разреши загрузку профиля.</li>
-<li>Открой <b>Настройки → Основные → VPN и управление устройством</b> (либо «Профиль загружен» в начале настроек). Установи профиль <b>Pocket Cards — личный компьютер</b>. Потребуется код-пароль iPhone.</li>
-<li>Открой <b>Настройки → Основные → Об этом устройстве → Доверие сертификатам</b>. Включи полное доверие к <b>Pocket Cards Personal Local CA</b>.</li>
-<li>Вернись в Safari и <a href="{html.escape(url)}"><b>открой приложение</b></a>. Предупреждений о сертификате быть не должно.</li>
-<li>Нажми «Поделиться» → <b>На экран Домой</b>. Если есть переключатель «Открывать как веб-приложение», включи его.</li>
-<li><b>Запусти приложение через новую иконку</b> и дождись «Готово к работе без интернета». Загрузи свой .apkg кнопкой «Добавить».</li>
-<li>После завершения импорта включи авиарежим и полностью закрой/открой приложение. Проверь вопрос, ответ и звук. Только после этой проверки выключай сервер на компьютере.</li></ol>
-<p><a class="button" href="{html.escape(url)}">Открыть Pocket Cards →</a></p>
-<hr><p><b>Если адрес не открывается:</b> проверь общую Wi-Fi-сеть, разрешение локальной сети для Safari (если iOS его запросит), VPN и брандмауэр компьютера. Компьютер должен оставаться включённым при установке.</p>
-<p>Запасной адрес по IP: <code>{html.escape(ip_fallback)}</code>. Выбирай один адрес и пользуйся им постоянно: разные адреса имеют отдельные данные приложения.</p>
-<p><small>Профиль содержит только корневой сертификат. Его закрытый ключ хранится на этом компьютере и не выдаётся сервером. Отпечаток SHA-256 сертификата (такой же показан в Терминале):<br><code>{fingerprint}</code></small></p>
-<p><small>Для обновления запусти тот же сервер и открой приложение с включённым Wi-Fi. Не удаляй .local: это сертификат, которому доверяет твой iPhone. Удаление данных приложения может стереть прогресс — сохраняй его копии через настройки.</small></p></html>'''.encode()
+def setup_page(host, https_port, fingerprint, ip_fallback, phone=None, setup_url=None):
+    from onboarding import render_page
+    return render_page(phone, setup_url or f'http://{host}:8080/',
+                       f'https://{host}:{https_port}/' if phone != 'android' else ip_fallback,
+                       fingerprint)
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -191,8 +172,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def serve(self, head):
         path = self.path.split('?', 1)[0]
-        if path in ('/setup', '/setup/') or (not self.secure and path == '/'):
-            return self.send_data(self.page, 'text/html; charset=utf-8', head)
+        setup_path = path.rstrip('/') or '/'
+        if setup_path in ('/setup', '/setup/iphone', '/setup/android') or (not self.secure and path == '/'):
+            page = self.page.get(setup_path, self.page.get('/setup')) if isinstance(self.page, dict) else self.page
+            return self.send_data(page, 'text/html; charset=utf-8', head)
         if path in ('/PocketCards.mobileconfig', '/ca.cer', '/ca.crt'):
             filename = 'ca.cer' if path == '/ca.crt' else path[1:]
             return self.send_data((RUNTIME / filename).read_bytes(), 'application/x-apple-aspen-config' if filename.endswith('mobileconfig') else 'application/x-x509-ca-cert', head, 'PocketCards-CA.crt' if path == '/ca.crt' else filename)
@@ -232,6 +215,7 @@ def main():
     parser.add_argument('--http-port', type=int, default=8080)
     parser.add_argument('--https-port', type=int, default=8443)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--phone', choices=['iphone','android'], default='iphone', help='Phone instructions shown in the console')
     parser.add_argument('--host-ip', action='append', default=[], help='Local Wi-Fi IPv4, if detection fails')
     args = parser.parse_args()
     hostname, addresses = network()
@@ -243,8 +227,10 @@ def main():
     fingerprint = certificates(hostname, addresses)
     fallback = f'https://{addresses[0] if addresses else hostname}:{args.https_port}/'
     preferred = addresses[0] if sys.platform == 'win32' else hostname
-    page = setup_page(preferred, args.https_port, fingerprint, fallback)
     info = {'hostname':hostname, 'ips':addresses, 'setup':f'http://{preferred}:{args.http_port}/', 'app':f'https://{preferred}:{args.https_port}/', 'fallback':fallback, 'fingerprint':fingerprint}
+    page = {'/setup'+suffix: setup_page(preferred, args.https_port, fingerprint, fallback, phone, info['setup'])
+            for suffix,phone in [('',None),('/iphone','iphone'),('/android','android')]}
+    page['/'] = page['/setup']
     (RUNTIME / 'connection.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
     if args.prepare_only:
         print(json.dumps(info, ensure_ascii=False, indent=2))
@@ -261,13 +247,8 @@ def main():
     https.socket = context.wrap_socket(https.socket, server_side=True)
     threading.Thread(target=http.serve_forever, daemon=True).start()
     threading.Thread(target=https.serve_forever, daemon=True).start()
-    print('\nPOCKET CARDS · IPHONE / ANDROID\n', flush=True)
-    print('Открой на телефоне (Safari / Chrome): ' + info['setup'], flush=True)
-    for ip in addresses:
-        print(f'Или по IP: http://{ip}:{args.http_port}/', flush=True)
-    print('\nПриложение: ' + info['app'], flush=True)
-    print('SHA-256 сертификата: ' + fingerprint, flush=True)
-    print('\nОставь окно открытым до завершения установки. Остановить: Ctrl+C.\n', flush=True)
+    from onboarding import console_guide
+    print(console_guide(info,args.phone),flush=True)
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

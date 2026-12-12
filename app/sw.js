@@ -1,4 +1,4 @@
-const VERSION = 'pocket-cards-v1.2.0';
+const VERSION = 'pocket-cards-v1.2.1';
 const FILES = ['/', '/index.html', '/style.css', '/app.js', '/core.js', '/merge.js', '/scheduler.js', '/import-worker.js', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/vendor/fflate.js', '/vendor/fzstd.js', '/vendor/sql-wasm.js', '/vendor/sql-wasm.wasm', '/vendor/fsrs.js'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(VERSION);

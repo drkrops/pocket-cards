@@ -3,7 +3,7 @@ from pathlib import Path
 import zipfile
 
 BASE = Path(__file__).resolve().parent
-COMMON = ['README.md','THIRD_PARTY.md','serve.py','windows_tls.py']
+COMMON = ['README.md','THIRD_PARTY.md','serve.py','onboarding.py','windows_tls.py']
 
 
 def package(platform):

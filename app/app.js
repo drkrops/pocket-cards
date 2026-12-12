@@ -474,7 +474,7 @@ async function checkOffline() {
   } catch (error) { status.textContent = 'Офлайн-копия не готова. Открой при включённом Mac'; status.className = 'pill problem'; console.error(error); }
 }
 async function init() {
-  document.querySelector('.version').textContent = 'POCKET CARDS · 1.2.0 · FSRS-6';
+  document.querySelector('.version').textContent = 'POCKET CARDS · 1.2.1 · FSRS-6';
   $('practice-again').textContent = 'Свободное повторение';
   await openDB();
   const retention = (await get('meta','retention'))?.value || .9;
