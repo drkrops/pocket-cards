@@ -1,5 +1,9 @@
 # Pocket Cards 1.2
 
+**Готовые серверы без установки Python:** [macOS (Apple Silicon + Intel)](https://github.com/drkrops/pocket-cards/releases/latest/download/PocketCards-macOS-Portable.zip) · [Windows 10/11 x64](https://github.com/drkrops/pocket-cards/releases/latest/download/PocketCards-Windows-Portable.zip).
+
+Скачай ZIP, полностью распакуй и запусти `Start.command` или `Start-Windows.cmd`. Для доступа к приватным файлам релиза нужно войти в GitHub аккаунтом с доступом к репозиторию.
+
 Личное приложение для iPhone: импорт `.apkg` из «Файлов», локальные карточки и медиа, интервальные повторения без интернета. Без аккаунта, хостинга и сервера для обучения.
 
 ## Запуск без установки Python
