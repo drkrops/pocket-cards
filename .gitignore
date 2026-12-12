@@ -1,0 +1,24 @@
+# Local certificates, private keys, and generated connection details
+.local/
+*.key
+*.pem
+*.cer
+*.mobileconfig
+*.p12
+*.pfx
+
+# Runtime and personal data
+__pycache__/
+*.py[cod]
+.DS_Store
+work/
+*progress*.json
+*.log
+.env
+.env.*
+
+# Bundled binaries and packaging caches are release assets, not source
+runtime/
+.venv/
+*.zip
+*.part

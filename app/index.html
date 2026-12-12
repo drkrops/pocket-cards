@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Твои карточки. Твой темп. Без интернета.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Pocket Cards</title>
+</head>
+<body>
+  <header class="topbar"><a href="#" class="brand" id="home"><img src="icon.svg" alt="" width="34" height="34">Pocket Cards</a><button id="settings-button" class="icon-button" aria-label="Настройки">☷</button></header>
+  <main>
+    <section id="library">
+      <div class="eyebrow">МАЛЕНЬКИЕ ШАГИ. КАЖДЫЙ ДЕНЬ.</div>
+      <h1>Всё начинается<br>с одной карточки.</h1>
+      <p class="lead">Твои колоды всегда под рукой.<br>Даже когда нет интернета.</p>
+      <div class="status-row"><span id="offline-status" class="pill">Проверяю офлайн-режим…</span><span id="storage-status"></span></div>
+      <div class="section-heading"><h2>Мои колоды</h2><label class="add-button">＋ Добавить<input id="import-file" type="file" accept=".apkg,application/zip,application/octet-stream" hidden></label></div>
+      <div id="decks"></div>
+      <div id="empty" class="empty-state"><div class="empty-art" aria-hidden="true"><div class="mini-card back"></div><div class="mini-card front">Aa<span>слово за словом</span></div></div><h3>Твоя первая колода</h3><p>Загрузи файл .apkg из приложения<br>«Файлы» на iPhone.</p><label class="primary">Загрузить колоду<input id="empty-import" type="file" accept=".apkg,application/zip,application/octet-stream" hidden></label><button class="text-button" id="demo">Попробовать на 6 карточках</button></div>
+      <p class="footnote">Карточки и ответы остаются на этом устройстве.</p>
+    </section>
+    <section id="study" hidden>
+      <div class="study-heading"><button id="back" class="text-button">← Колоды</button><span id="session-count">0 повторений</span></div>
+      <div class="eyebrow" id="study-deck"></div>
+      <div class="study-title"><h1>Вспомни.</h1><span id="queue-count" class="pill"></span></div>
+      <div class="card-shell"><div class="card-label" id="card-label">ВОПРОС</div><iframe id="card-frame" title="Карточка" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+      <div id="study-actions"><button id="reveal" class="primary wide">Показать ответ <span>↵</span></button><div id="grades" class="grades" hidden></div></div>
+      <div class="study-footer"><button id="undo" class="text-button" disabled>↶ Отменить ответ</button><span id="study-note">Не спеши. Дай себе вспомнить.</span></div>
+      <div id="session-done" class="done-card" hidden><span class="done-mark">✓</span><h2 id="done-title">Порция пройдена.</h2><p id="done-message"></p><div class="done-actions"><button id="more-new" class="primary">Ещё 20 новых</button><button id="practice-again" class="secondary">Повторить изученные</button><button id="done-home" class="text-button">К моим колодам</button></div></div>
+    </section>
+  </main>
+  <dialog id="settings"><div class="dialog-heading"><h2>Как тебе удобно</h2><button class="icon-button" id="close-settings" aria-label="Закрыть">×</button></div><label class="setting-row">Новых карточек за подход<input id="daily-limit" type="number" min="1" max="1000" value="20"></label><p class="muted">Размер одной порции. После неё можно сразу взять ещё — дневного ограничения нет.</p><div class="separator"></div><h3>Повторения · FSRS</h3><label class="setting-row">Цель запоминания, %<input id="retention" type="number" min="80" max="97" value="90"></label><p class="muted">90% — начальная настройка. Выше — повторять чаще. Изменение влияет на следующие ответы, уже назначенные даты сохраняются.</p><div class="separator"></div><h3>Прогресс</h3><button id="backup" class="secondary wide">Сохранить копию прогресса</button><label class="secondary wide file-label">Восстановить прогресс<input id="restore-file" type="file" accept=".json,application/json" hidden></label><p class="muted">Копия содержит только прогресс. Для восстановления сначала загрузи исходные .apkg. Копии сохраняются в «Файлы».</p><div class="separator"></div><p class="muted">Это отдельное приложение. Синхронизации с Anki нет; расписание из Anki не переносится. Расписание рассчитывает FSRS-6: оно учитывает сложность карточки и твои ответы.</p><p class="muted">Обычные шаблоны, обратные карточки, cloze, картинки и звук поддерживаются. Скрипты, Image Occlusion, вложенные cloze и сложные фильтры Anki — нет.</p><button id="persist" class="text-button">Запросить сохранение данных устройства</button><p class="muted" id="persist-result"></p><p class="version">POCKET CARDS · 1.1 · FSRS-6</p></dialog>
+  <dialog id="import-choice"><h2>Куда добавить слова?</h2><p class="muted">При обновлении старые карточки и прогресс сохраняются, новые слова добавляются. Колоду не нужно удалять.</p><label for="import-target">Выбери колоду</label><select id="import-target"></select><div class="choice-actions"><button id="confirm-import" class="primary">Продолжить</button><button id="cancel-choice" class="text-button">Отменить</button></div></dialog>
+  <dialog id="import-dialog"><div class="spinner"></div><h2>Готовим твою колоду</h2><p id="import-status" role="status">Читаю файл…</p><p class="muted">Оставь приложение открытым до завершения.</p><button id="cancel-import" class="text-button">Отменить</button></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="vendor/fflate.js"></script>
+  <script src="core.js"></script>
+  <script src="merge.js"></script>
+  <script src="vendor/fsrs.js"></script>
+  <script src="scheduler.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
